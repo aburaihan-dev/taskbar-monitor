@@ -1,6 +1,6 @@
 # Taskbar Monitor
 
-A tiny Windows 11 widget that lives **inside the taskbar**, just left of the system tray, and shows live network speed, CPU, memory and temperature. No window, no tray icon, no installer: one small exe.
+A tiny Windows 11 widget that lives **inside the taskbar**, just left of the system tray, and shows live network speed, CPU, memory and temperature. No window, no tray icon, one small exe that can install itself.
 
 ![Widget in the taskbar](docs/widget.png)
 
@@ -31,6 +31,20 @@ dotnet publish -c Release -o publish
 Keep the files next to the exe together (`publish` also contains two small helper DLLs used by the optional sensors).
 
 Quit with right-click > **Exit**. Starting a second copy does nothing (single instance).
+
+## Install with administrator rights
+
+```powershell
+.\publish\TaskbarMonitor.exe --install      # one UAC prompt
+.\publish\TaskbarMonitor.exe --uninstall    # keeps your settings
+```
+
+`--install` copies the app to `C:\Program Files\TaskbarMonitor`, creates the scheduled task `TaskbarMonitor` (starts at your sign-in with highest privileges, no further UAC prompts), turns on GPU/disk temperatures, removes the old "Start with Windows" entry and starts the widget. Run it again after a new publish to update. If you used **Exit**, `schtasks /Run /TN TaskbarMonitor` starts it again.
+
+- It is a scheduled task, not a Windows service: a service runs in an isolated session and cannot draw on your taskbar.
+- Your account must be an administrator.
+- The task asks Windows to retry up to 3 times, a minute apart, if it fails. Do not rely on that to restart a crashed widget.
+- The whole widget runs elevated. Per-user `DOTNET_ROOT` and startup hooks are ignored, but other per-user .NET settings (such as profiler variables) can still load code into it, so other programs running as you could use it to gain administrator rights. Do not install it if that matters to you.
 
 ## Menu (right-click the widget)
 
@@ -73,6 +87,7 @@ The widget is a layered child window of the taskbar (`Shell_TrayWnd`) drawn with
 | `TaskbarWindow.cs` | Window, positioning, drawing, menu |
 | `Stats.cs` | Network, CPU, memory, temperature sampling and formatting |
 | `Sensors.cs` | Optional admin-only GPU/disk sensors |
+| `Install.cs` | `--install` / `--uninstall`: Program Files copy and logon task |
 | `Config.cs` | `config.json` and the startup entry |
 
 ## Development

@@ -17,6 +17,9 @@
     <SelfContained>false</SelfContained>
     <InvariantGlobalization>true</InvariantGlobalization>
     <PublishSingleFile>true</PublishSingleFile>
+    <!-- the installed copy runs elevated: do not let per-user environment variables pick the runtime or inject startup code -->
+    <AppHostDotNetSearch>Global</AppHostDotNetSearch>
+    <StartupHookSupport>false</StartupHookSupport>
     <!-- low idle footprint: no background GC thread, no tiered PGO instrumentation, no resource strings -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <TieredPGO>false</TieredPGO>
