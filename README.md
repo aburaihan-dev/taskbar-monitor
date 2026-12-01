@@ -19,7 +19,7 @@ It is a from-scratch, taskbar-only rewrite of the idea behind [TrafficMonitor](h
 ## Requirements
 
 - Windows 11, bottom taskbar on the main monitor
-- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64)
+- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64), unless you use the `standalone` zip from [Releases](https://github.com/aburaihan-dev/taskbar-monitor/releases), which includes it
 
 ## Build and run
 
@@ -102,7 +102,7 @@ The self-check build writes to `bin\selftest` so its console exe never ends up i
 
 ## Not verified / known limits
 
-Tested on one machine (Windows 11, 100% scale, dark theme, one monitor). Not yet exercised: 125%/150% scaling, light theme, taskbar auto-hide, multiple monitors, the admin sensor mode with real GPU/disk hardware. Windows 10 and non-bottom taskbars are not supported.
+Tested on one machine (Windows 11, 100% scale, dark theme, one monitor). Not yet exercised: 125%/150% scaling, light theme, taskbar auto-hide, multiple monitors, GPU temperature (the test machine has no separate GPU), `--uninstall`, the standalone build on a PC without .NET. The installed, elevated widget works there: it displays, the menu opens and the disk temperature shows. Windows 10 and non-bottom taskbars are not supported.
 
 ## License
 
