@@ -44,6 +44,8 @@ internal static class Installer
     static void Install(string sid)
     {
         string from = AppContext.BaseDirectory, exe = Path.Combine(Dir, Exe);
+        // a plain build output is not self-contained in these files; refuse before anything is stopped or overwritten
+        if (File.Exists(Path.Combine(from, Name + ".dll"))) throw new InvalidOperationException("Run --install from the published folder (dotnet publish).");
         StopRunning();
         if (!string.Equals(Path.TrimEndingDirectorySeparator(from), Dir, StringComparison.OrdinalIgnoreCase))
         {
