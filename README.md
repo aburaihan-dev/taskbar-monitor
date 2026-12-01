@@ -43,7 +43,8 @@ Quit with right-click > **Exit**. Starting a second copy does nothing (single in
 
 - It is a scheduled task, not a Windows service: a service runs in an isolated session and cannot draw on your taskbar.
 - Your account must be an administrator.
-- The task asks Windows to retry up to 3 times, a minute apart, if it fails. Do not rely on that to restart a crashed widget.
+- A crashed widget is not restarted until your next sign-in.
+- A running copy locks its exe, so exit a widget started from `publish\` before publishing again.
 - The whole widget runs elevated. Per-user `DOTNET_ROOT` and startup hooks are ignored, but other per-user .NET settings (such as profiler variables) can still load code into it, so other programs running as you could use it to gain administrator rights. Do not install it if that matters to you.
 
 ## Menu (right-click the widget)

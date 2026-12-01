@@ -89,7 +89,6 @@ internal static class Installer
             <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
             <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
             <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
-            <RestartOnFailure><Interval>PT1M</Interval><Count>3</Count></RestartOnFailure>
           </Settings>
           <Actions Context="Author"><Exec><Command>{System.Security.SecurityElement.Escape(exe)}</Command></Exec></Actions>
         </Task>
