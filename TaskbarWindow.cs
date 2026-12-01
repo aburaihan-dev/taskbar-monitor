@@ -304,7 +304,7 @@ internal sealed unsafe class TaskbarWindow
         for (int i = 0; i < RatesMs.Length; i++) Add(rateMenu, IdRate + i, $"{RatesMs[i] / 1000.0:0.#} s", _cfg.RefreshMs == RatesMs[i]);
         PInvoke.AppendMenu(menu, MENU_ITEM_FLAGS.MF_POPUP, (nuint)rateMenu.Value, "Refresh rate");
         Add(menu, IdAdmin, TaskbarMonitor.Admin.IsElevated ? "GPU/disk temperatures (running as admin)" : "GPU/disk temperatures (restart as admin)", _cfg.AdminSensors);
-        Add(menu, IdAuto, "Start with Windows", Autostart.IsOn);
+        if (!Installer.IsInstalled) Add(menu, IdAuto, "Start with Windows", Autostart.IsOn);   // installed: the scheduled task does this
         Add(menu, IdExit, "Exit");
 
         PInvoke.GetCursorPos(out var pt);
@@ -338,7 +338,7 @@ internal sealed unsafe class TaskbarWindow
                 if (!_cfg.AdminSensors) { StopAdminSensors(); break; }
                 if (TaskbarMonitor.Admin.IsElevated) { StartAdminSensors(); break; }
                 _cfg.Save();
-                if (TaskbarMonitor.Admin.RelaunchElevated()) { PInvoke.PostQuitMessage(0); return; }   // new elevated copy takes over
+                if (TaskbarMonitor.Admin.StartElevated("--relaunch")){ PInvoke.PostQuitMessage(0); return; }   // new elevated copy takes over
                 _cfg.AdminSensors = false;                                                             // UAC declined
                 break;
             case IdAuto: Autostart.Set(!Autostart.IsOn); return;

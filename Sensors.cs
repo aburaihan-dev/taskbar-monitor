@@ -52,11 +52,11 @@ internal static class Admin
     }
 
     /// <summary>Starts a new elevated copy (UAC prompt). False when the user declines.</summary>
-    public static bool RelaunchElevated()
+    public static bool StartElevated(string args)
     {
         try
         {
-            Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--relaunch") { UseShellExecute = true, Verb = "runas" });
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!, args) { UseShellExecute = true, Verb = "runas" });
             return true;
         }
         catch (Win32Exception) { return false; }   // UAC prompt declined

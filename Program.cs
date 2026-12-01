@@ -10,8 +10,14 @@ internal static class Program
     {
         if (args.Length > 0 && args[0] == "--selftest") return SelfTest();
 
+        if (args.Length > 0 && args[0] is "--install" or "--uninstall")
+            return Installer.Run(args[0] == "--install", args.Length > 1 ? args[1] : null);
+
         // An elevated relaunch starts while the old copy is still shutting down, so it may wait a few seconds for the mutex.
-        using var single = new Mutex(false, @"Local\TaskbarMonitor.SingleInstance");
+        Mutex mutex;
+        try { mutex = new Mutex(false, @"Local\TaskbarMonitor.SingleInstance"); }
+        catch (UnauthorizedAccessException) { return 0; }   // an elevated copy owns it, so one is already running
+        using var single = mutex;
         bool got;
         try { got = single.WaitOne(Array.IndexOf(args, "--relaunch") >= 0 ? 8000 : 0); }
         catch (AbandonedMutexException) { got = true; }
@@ -48,6 +54,10 @@ internal static class Program
         Eq(75, Calc.CpuPercent(50, 100, 100), "cpu 75%");
         Eq(0, Calc.CpuPercent(0, 0, 0), "cpu no time elapsed");
         Eq(100, Calc.CpuPercent(0, 10, 10), "cpu fully busy");
+
+        var task = System.Xml.Linq.XDocument.Parse(Installer.TaskXml("S-1-5-21-1", @"C:\A & B\x.exe").Replace(" encoding=\"UTF-16\"", ""));
+        System.Xml.Linq.XNamespace ns = "http://schemas.microsoft.com/windows/2004/02/mit/task";
+        Eq(@"C:\A & B\x.exe", task.Root!.Element(ns + "Actions")!.Element(ns + "Exec")!.Element(ns + "Command")!.Value, "task xml escapes the path");
 
         // live sample must not throw and must give sane ranges
         var s = new Sampler();

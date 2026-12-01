@@ -44,6 +44,9 @@ Menu "Refresh rate": 0.5 / 1 / 2 / 5 s (`RefreshMs` in config, default 1 s). Mea
 - **GPU / DISK** (opt-in, admin): menu "GPU/disk temperatures". Turning it on relaunches the app elevated (UAC), then `LibreHardwareMonitorLib` reads GPU and storage sensors every 3 s. CPU/mainboard are deliberately not enabled (they need a kernel driver). The library loads only in that mode; normal mode costs the same as before (~0.3% CPU, ~19 MB). The exe is now ~3.4 MB plus two helper DLLs.
 - The elevated path is **not verified** (needs a UAC approval). This machine has only an Intel UHD GPU, which may expose no temperature. Autostart starts the normal, non-admin copy.
 
+## Install (added 2026-12-01)
+Asked for: install and run as a service with admin rights. Considered: (A) elevated scheduled task at logon, (B) real service as SYSTEM feeding a non-admin widget over IPC. **A chosen**: far less code. A service alone cannot work, because session 0 has no access to the taskbar. B remains the option if the widget must not run elevated. `Install.cs` has the details; the README lists the security limit of A.
+
 ## Not verified
 The Upload/Download/CPU/Memory toggles, Font size and Position menu items were not clicked (same code path as the ones that were). Scaling at 125%/150% (code uses `GetDpiForWindow`, not exercised), light theme, taskbar auto-hide, multiple monitors, Windows 10, VPN adapters that have a gateway (may double count; `ponytail:` note in `Stats.cs`), overlap with the Widgets button (use Position > Move).
 
